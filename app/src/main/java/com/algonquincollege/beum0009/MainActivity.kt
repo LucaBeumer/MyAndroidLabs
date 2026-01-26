@@ -25,7 +25,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             MyAndroidLabsTheme (content = {
                 Scaffold(modifier = Modifier.fillMaxSize(),
-                    containerColor = Color.Yellow
                 ) { innerPadding ->
                     Greeting(printName(), modifier = Modifier.padding(innerPadding)
 
