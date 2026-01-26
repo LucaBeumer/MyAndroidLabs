@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MyAndroidLabs</string>
+    <string name="hello">Bonjour, %1$s</string>
+    <string name="fullName">Mon premier nom est: %1$s et mon dernier nom est %1$s</string>
+</resources>

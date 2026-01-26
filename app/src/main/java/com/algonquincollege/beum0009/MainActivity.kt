@@ -13,36 +13,38 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.algonquincollege.beum0009.ui.theme.MyAndroidLabsTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 
 
 class MainActivity : ComponentActivity() {
     val FirstName = "Luca"
     val LastName = "Beumer"
-    fun printName(): String{
-        return "My first name is: $FirstName, and my last name is: $LastName"
-    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MyAndroidLabsTheme {
+            MyAndroidLabsTheme (content = {
                 Scaffold(modifier = Modifier.fillMaxSize(),
                     containerColor = Color.Yellow
                 ) { innerPadding ->
-                    Greeting(
-                        name = printName(),
-                        modifier = Modifier.padding(innerPadding)
+                    Greeting(printName(), modifier = Modifier.padding(innerPadding)
+
                     )
                 }
-            }
+            })
         }
+    }
+    @Composable
+    fun printName(): String {
+        return stringResource(R.string.fullName, FirstName, LastName)
     }
 }
 
 @Composable
+
 fun Greeting(name: String, modifier: Modifier = Modifier) {
     Text(
-        text = "Hello $name!",
+        text = stringResource(R.string.hello, "$name"),
         modifier = modifier
     )
 }
