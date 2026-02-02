@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">MyAndroidLabs</string>
     <string name="hello">Hello, %1$s</string>
-    <string name="fullName">My first name is: %1$s and my last name is: %1$s</string>
+    <string name="fullName">My first name is: %1$s and my last name is: %2$s</string>
 </resources>
