@@ -95,9 +95,9 @@ fun LoginPage(onLogin: () -> Unit) {
         Button(onClick = {
             // Store the values in the repository
             UserRepository.username = username
-            UserRepository.phone = "1234567890"
-            UserRepository.email = "example@mail.com"
-            UserRepository.address = "123 Street"
+            UserRepository.phone = ""
+            UserRepository.email = ""
+            UserRepository.address = ""
             onLogin()
         }, modifier = Modifier.fillMaxWidth()) {
             Text("Login")

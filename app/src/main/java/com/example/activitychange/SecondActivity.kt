@@ -1,4 +1,4 @@
-gitpackage com.example.activitychange
+package com.example.activitychange
 
 import android.content.Intent
 import android.net.Uri
