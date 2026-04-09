@@ -1,157 +1,189 @@
 package com.example.activitychange
 
-import android.content.Intent
-import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavType
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-import com.example.activitychange.ui.theme.ActivityChangeTheme
+import kotlinx.coroutines.launch
+import java.time.LocalTime
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 
 class MainActivity : ComponentActivity() {
+
+    private lateinit var repository: MessageRepository
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        //enableEdgeToEdge()
+        enableEdgeToEdge()
 
-        val startDestination = intent?.data?.let { uri ->
-            when (uri.host) {
-                "login" -> "login"
-                else -> "login"
-            }
-        } ?: "login"
+        repository = MessageRepository(this)
+
         setContent {
-            ActivityChangeTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) {
-                        innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
-                        AppNavigation()
+            MaterialTheme {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    ChatScreen(repository)
+                }
+            }
+        }
+    }
+}
 
 
+@Composable
+fun ChatScreen(repository: MessageRepository) {
+
+    var messages by remember { mutableStateOf(listOf<Message>()) }
+    var selectedMessage by remember { mutableStateOf<Message?>(null) }
+
+    val scope = rememberCoroutineScope()
+
+    var text by remember { mutableStateOf("") }
+
+    fun displayData() {
+        scope.launch {
+            messages = repository.getAllMessages()
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun addMessage(messageType: String) {
+
+        val messageText = text.trim()
+
+        if (messageText.isNotEmpty()) {
+
+            val currentTime = LocalTime.now().toString()
+
+            scope.launch {
+                repository.insertMessage(
+                    Message(
+                        text = messageText,
+                        time = currentTime,
+                        type = messageType
+                    )
+                )
+
+                text = ""
+                displayData()
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) { displayData() }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text("Enter Message") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+
+            Button(
+                onClick = { addMessage("send") },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Send")
+            }
+
+            Button(
+                onClick = { addMessage("receive") },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Receive")
+            }
+        }
+
+        Divider()
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(300.dp)
+        ) {
+
+            items(messages) { message ->
+
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(4.dp),
+                    onClick = { selectedMessage = message }
+                ) {
+
+                    Column(
+                        modifier = Modifier.padding(10.dp)
+                    ) {
+
+                        Text(message.text)
+
+                        Text(
+                            "${message.time} (${message.type})",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }
         }
-    }
-}
-object UserRepository {
-    var username: String = ""
-    var phone: String = ""
-    var email: String = ""
-    var address: String = ""
-}
 
-@Composable
-fun LoginPage(onLogin: () -> Unit) {
-    var username by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+        selectedMessage?.let { message ->
 
-    Column(modifier = Modifier
-        .fillMaxSize()
-        .padding(16.dp)) {
+            Card(
+                modifier = Modifier.fillMaxWidth()
+            ) {
 
-        TextField(
-            value = username,
-            onValueChange = { username = it },
-            label = { Text("Username") },
-            modifier = Modifier.fillMaxWidth()
-        )
+                Column(
+                    modifier = Modifier.padding(12.dp)
+                ) {
 
-        Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Details",
+                        style = MaterialTheme.typography.titleMedium
+                    )
 
-        TextField(
-            value = password,
-            onValueChange = { password = it },
-            label = { Text("Password") },
-            modifier = Modifier.fillMaxWidth()
-        )
+                    Text("Message: ${message.text}")
+                    Text("Time: ${message.time}")
+                    Text("Type: ${message.type}")
 
-        Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
 
-        Button(onClick = {
-            // Store the values in the repository
-            UserRepository.username = username
-            UserRepository.phone = ""
-            UserRepository.email = ""
-            UserRepository.address = ""
-            onLogin()
-        }, modifier = Modifier.fillMaxWidth()) {
-            Text("Login")
-        }
-    }
-}
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                repository.deleteMessage(message)
+                                selectedMessage = null
+                                displayData()
+                            }
+                        }
+                    ) {
+                        Text("Remove")
+                    }
 
-@Composable
-fun AppNavigation() {
-    val navController = rememberNavController()
-    val context = LocalContext.current
-
-    NavHost(navController = navController, startDestination = "login") {
-        // Login page
-        composable("login") {
-            LoginPage {
-                navController.navigate("profile")
-            }
-        }
-
-        // Profile/Welcome page
-        composable(
-            "profile",
-            deepLinks = listOf(
-                androidx.navigation.navDeepLink {
-                    uriPattern =
-                        "activitychange://profile?username={username}&phone={phone}&email={email}&address={address}"
+                    Button(
+                        onClick = { selectedMessage = null }
+                    ) {
+                        Text("Close")
+                    }
                 }
-            )
-        ) { backStackEntry ->
-
-            // Get the deep link URI if present
-            val deepLinkUri = backStackEntry.arguments?.getParcelable<Intent>("android-support-nav:controller:deepLinkIntent")?.data
-                ?: Uri.EMPTY
-
-            // Extract query parameters if deep link exists
-            val username = deepLinkUri.getQueryParameter("username") ?: UserRepository.username
-            val phone = deepLinkUri.getQueryParameter("phone") ?: UserRepository.phone
-            val email = deepLinkUri.getQueryParameter("email") ?: UserRepository.email
-            val address = deepLinkUri.getQueryParameter("address") ?: UserRepository.address
-
-            // Store in repository
-            UserRepository.username = username
-            UserRepository.phone = phone
-            UserRepository.email = email
-            UserRepository.address = address
-
-            // Call your existing WelcomePage
-            WelcomePage(
-                UserRepository.username,
-                UserRepository.phone,
-                UserRepository.email,
-                UserRepository.address
-            )
+            }
         }
     }
 }
